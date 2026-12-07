@@ -37,7 +37,18 @@ Use a Rust workspace with small crates and explicit responsibilities. Expose bro
 - `nvts-compression`
 - `nvts-integrity`
 - `nvts-geometry`
+- `nvts-math`
 - `nvts-wasm-bindings`
+
+## Mathematical matrix capabilities
+
+`nvts-math` is the Rust workspace crate for reusable mathematical primitives. Its initial implementation provides a row-major `BooleanMatrix` and finite binary-relation operations without third-party dependencies. The public API includes checked construction and indexing, transpose, Boolean complement, union, intersection, Boolean product, subset checks, and relation-property analysis for reflexivity, irreflexivity, symmetry, antisymmetry, asymmetry, and transitivity.
+
+The initial implementation is deliberately limited to Boolean matrices. It does not claim to provide numeric linear algebra, 2D/3D transformation matrices, convolution kernels, pixel grids, voxel volumes, sparse matrices, or routing matrices. Those capabilities must be added as separate modules or domain crates with suitable contracts and tests when real consumers require them. Do not combine different mathematical semantics in one generic matrix type.
+
+The Rust crate is part of the Cargo workspace. It is not yet exposed through a JavaScript package subpath or a WebAssembly API; do not imply that TypeScript/Web consumers can import it until a binding and its generated/runtime artifacts are implemented and verified. No new runtime dependency is introduced by the initial crate.
+
+For Rust development, run `cargo test -p nvts-math` and `cargo clippy -p nvts-math --all-targets -- -D warnings` from the repository root when the Rust toolchain is available.
 
 ## Main workflow
 

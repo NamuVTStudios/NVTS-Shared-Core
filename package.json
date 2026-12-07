@@ -77,6 +77,10 @@
         "./templates": {
             "types": "./packages/templates/src/index.d.ts",
             "import": "./packages/templates/src/index.mjs"
+        },
+        "./localization": {
+            "types": "./packages/localization/src/index.d.ts",
+            "import": "./packages/localization/src/index.mjs"
         }
     },
     "scripts": {

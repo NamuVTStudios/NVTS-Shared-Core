@@ -34,6 +34,7 @@ Development teams working on official NVTS applications, tools, and ecosystem se
 - `nvts-compression` — provides the product capabilities associated with nvts compression.
 - `nvts-integrity` — provides the product capabilities associated with nvts integrity.
 - `nvts-geometry` — provides the product capabilities associated with nvts geometry.
+- `nvts-math` — provides reusable mathematical primitives, initially Boolean matrices and finite relation analysis.
 - `nvts-wasm-bindings` — provides the product capabilities associated with nvts wasm bindings.
 
 ## 5. Primary workflow
@@ -91,3 +92,8 @@ NVTS applications may reuse the framework-independent `@nvts/app-object` model f
 Shared Core provides optional, independently imported adapters for CanvasKit, Filament, OpenColorIO, OpenImageIO, Cannon.js, Phaser Box2D, Rapier 2D/3D, and GSAP. Existing Babylon.js and PixiJS rendering adapters remain available. Programs opt into only the modules required by their workflows; Shared Core does not eagerly load every vendor runtime.
 
 The registry maps library capabilities to intended NVTS consumers and records validation state. OpenImageIO remains experimental until its runtime memory access and required format plugins are completed.
+
+
+## Mathematical capabilities
+
+Shared Core may provide reusable mathematical operations when multiple NVTS applications need the same semantics. The initial `nvts-math` scope covers Boolean matrices and finite binary relations. Numeric linear algebra, transformations, convolution, 2D grids, 3D volumes, sparse structures, and routing data remain separate capabilities to be evaluated against actual application needs. This document describes product scope; implementation status must be confirmed by source code and tests.

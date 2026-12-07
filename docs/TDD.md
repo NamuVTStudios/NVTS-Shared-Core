@@ -24,6 +24,7 @@ Define an incremental, testable, and modular technical architecture for NVTS-Sha
 - `nvts-compression` — owns the corresponding domain contracts, validation, and use cases.
 - `nvts-integrity` — owns the corresponding domain contracts, validation, and use cases.
 - `nvts-geometry` — owns the corresponding domain contracts, validation, and use cases.
+- `nvts-math` — owns reusable mathematical primitives. Its initial scope is Boolean matrices and finite binary-relation operations; numeric linear algebra and spatial/graphics matrices remain separate modules until designed and verified.
 - `nvts-wasm-bindings` — owns the corresponding domain contracts, validation, and use cases.
 
 ## 4. Contracts and ecosystem integration
@@ -127,3 +128,38 @@ The library smoke tests validate module initialization and representative API ca
 - Product-specific presets remain in the owning application and are composed with assigned Shared Core presets through `createProgramTemplateRegistry`. PhotoMania currently keeps comic, manga, and manhwa page formats locally; its generic display, print, animation, storyboard, social, and texture presets are defined only in Shared Core.
 - Do not duplicate a shared preset in an application package. Prefer adding a shared definition once and assigning its ID to the programs that require it.
 
+
+
+## 11. Mathematical matrix capabilities
+
+### Crate boundary
+
+`crates/nvts-math` is a dependency-free Rust workspace crate for mathematical primitives shared by NVTS applications. The first implementation is intentionally narrow and must not be treated as a universal matrix abstraction.
+
+### Initial Boolean matrix API
+
+- `BooleanMatrix` stores values contiguously in row-major order in Rust's `Vec<bool>`.
+- Construction validates dimension multiplication and row-major data length. Allocating constructors use fallible reservation and return a typed error when storage cannot be reserved.
+- Checked `get` and `set` operations use zero-based `(row, column)` coordinates.
+- Matrix operations include transpose, complement, element-wise union (`OR`), element-wise intersection (`AND`), Boolean product (`OR` across `AND` paths), and subset comparison.
+- Relation analysis requires a square matrix and evaluates reflexivity, irreflexivity, symmetry, antisymmetry, asymmetry, and transitivity. Transitivity is checked using `R ⊙ R ⊆ R`.
+- Dimension mismatch, invalid indexing, non-square relation analysis, element-count overflow, and allocation reservation failure are reported explicitly.
+
+### Mathematical separation
+
+Boolean relation matrices must not be confused with numeric matrices. The following are separate future capabilities and must have domain-appropriate APIs: numeric linear algebra; 2D/3D affine and homogeneous transformations; convolution kernels; 2D grids and image buffers; 3D voxel/volume storage; sparse matrices or adjacency structures; and routing/compatibility maps. A UI table or pixel buffer is not automatically a Boolean relation matrix.
+
+### Storage and performance
+
+Use dense Boolean storage only when matrix dimensions and access patterns justify it. Large sparse relations may require adjacency lists, sparse storage, or another compact representation. Do not materialize an `N × N` dense matrix solely for convenience when the relation is large and sparse. Add alternate representations only with identified consumers, correctness tests, and representative performance/memory measurements.
+
+### Consumers and bindings
+
+The Rust crate is available to Rust workspace consumers through the `nvts-math` crate. It is not yet exposed through `@nvts/shared-core` JavaScript exports or WebAssembly bindings. TypeScript/Web consumers must not import an assumed API. A future binding must be designed, versioned, tested, and exported explicitly; do not add a third-party binding dependency without approval.
+
+### Verification
+
+- Run `cargo test -p nvts-math` for the crate's unit and integration tests.
+- Run `cargo clippy -p nvts-math --all-targets -- -D warnings`.
+- Run `cargo test --workspace` before publishing changes to shared crate contracts.
+- Verify native consumers and WebAssembly bindings separately; Rust tests do not prove JavaScript or browser runtime availability.

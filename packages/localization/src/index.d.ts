@@ -1,0 +1,11 @@
+export type NVTSLocale = 'es-419' | 'es-AR' | 'es-MX' | 'es-ES' | 'en-US' | 'en-GB';
+export declare const SUPPORTED_LOCALES: readonly NVTSLocale[];
+export declare const DEFAULT_LOCALE: NVTSLocale;
+export declare function normalizeLocale(locale: unknown, fallback?: NVTSLocale): NVTSLocale;
+export declare function resolveLocale(requested: unknown, available?: readonly string[], fallback?: string): string;
+export declare function formatNumber(value: number, locale?: NVTSLocale, options?: Intl.NumberFormatOptions): string;
+export declare function formatDate(value: Date | number | string, locale?: NVTSLocale, options?: Intl.DateTimeFormatOptions): string;
+export declare function formatDateTime(value: Date | number | string, locale?: NVTSLocale, options?: Intl.DateTimeFormatOptions): string;
+export declare function formatCurrency(value: number, currency: string, locale?: NVTSLocale, options?: Intl.NumberFormatOptions): string;
+export declare function formatRelativeTime(value: number, unit: Intl.RelativeTimeFormatUnit, locale?: NVTSLocale, options?: Intl.RelativeTimeFormatOptions): string;
+export declare function getPluralCategory(value: number, locale?: NVTSLocale, options?: Intl.PluralRulesOptions): Intl.LDMLPluralRule;
