@@ -146,7 +146,7 @@ test("GSAP adapter exposes the tween and timeline APIs", async () => {
         };
         const { loadGSAP } = await import(${JSON.stringify(moduleUrl)});
         const gsap = await loadGSAP();
-        if (gsap.version !== "3.12.2" || typeof gsap.to !== "function" || typeof gsap.timeline !== "function") {
+        if (gsap.version !== "3.15.1" || typeof gsap.to !== "function" || typeof gsap.timeline !== "function") {
             throw new Error("Unexpected GSAP API or version");
         }
         console.log("GSAP_ADAPTER_OK");

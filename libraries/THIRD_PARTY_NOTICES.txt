@@ -36,10 +36,13 @@ Rapier 0.21.0
 - License: Apache-2.0. Obtain and include the exact license file for the distributed package.
 - https://github.com/dimforge/rapier
 
-GSAP 3.12.2
-- License: GreenSock Standard License, not MIT. Its original license notice is retained in the vendored source header.
-- https://greensock.com/standard-license/
-- The currently published standard license (effective April 30, 2025) restricts use in visual animation-builder products that compete with Webflow. The supplied 3.12.2 bundle predates that page revision; verify the terms applicable to this exact copy and intended NVTS use before employing GSAP in user-facing animation-authoring workflows. Keep GSAP limited to application-interface animation until that review is complete.
+GSAP 3.15.1
+- License: Standard "No Charge" GSAP License, Webflow (2025); not MIT. Preserve all upstream copyright, trademark, and attribution notices in the Core and every plugin file.
+- Official terms: https://gsap.com/standard-license/ (effective April 30, 2025; last modified May 30, 2025).
+- Permitted uses include websites, web applications, and digital interfaces, including commercial products. Prohibited without prior written consent: embedding GSAP Products in no-code visual animation tools that materially assist in creating a solution competing with Webflow's visual animation-building capabilities.
+- NVTS integration policy: use GSAP for application-interface animation unless a product-specific review confirms that a proposed visual animation-authoring workflow is a Permitted Use. Do not use GSAP to power a competing no-code web-animation builder without written consent.
+- Core: libraries/animation/gsap/vendor/gsap.js. Separately loaded UMD files: libraries/animation/gsap/vendor/plugins/. CSSPlugin is included in the Core.
+- Optional external runtimes: PixiPlugin requires PixiJS; EaselPlugin requires EaselJS/createjs. MotionPathHelper and GSDevTools are development-oriented tools and are not loaded automatically.
 
 Version note
 - Babylon.js and PixiJS are already vendored in libraries/rendering/babylonjs/ and libraries/rendering/pixijs/ and are not duplicated by this library import. Their own upstream notices remain applicable.

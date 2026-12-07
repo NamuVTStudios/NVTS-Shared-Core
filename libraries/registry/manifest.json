@@ -132,11 +132,11 @@
         },
         {
             "id": "gsap",
-            "version": "3.12.2",
+            "version": "3.15.1",
             "kind": "animation",
             "entry": "./animation/gsap/index.mjs",
             "runtime": "javascript",
-            "status": "module-api-smoke-tested",
+            "status": "runtime-core-plugin-loader-smoke-tested",
             "consumers": [
                 "NVTS-Designer",
                 "NVTS-FigGUI",
