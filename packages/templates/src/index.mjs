@@ -26,6 +26,8 @@ export {
     STANDARD_TEMPLATES,
     fullHdTemplate,
     fourKUhdTemplate,
+    workflowVerticalFullHdTemplate,
+    workflowVertical4KTemplate,
     a4Template,
     animation2DTemplate,
     animationVerticalTemplate,

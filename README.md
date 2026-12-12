@@ -4,13 +4,13 @@ Reusable libraries for types, formats, resources, memory, tasks, serialization, 
 
 ## Integrated third-party libraries
 
-The registry currently contains 11 library runtimes: CanvasKit, Filament, OpenColorIO, OpenImageIO, Cannon.js, Box2D, Rapier 2D, Rapier 3D, GSAP, Babylon.js and PixiJS. This is not the full 22-library ecosystem inventory. Availability is recorded per library in `libraries/registry/manifest.json`; consumers must respect each entry's verification status. An adapter or loader existing does not mean the browser renderer, every codec, or every production workflow has been fully validated.
+The registry currently contains 7 retained library runtimes: OpenColorIO, OpenImageIO, Rapier 2D, Rapier 3D, GSAP, Babylon.js 9.28.0 and PixiJS 8.20.0. This is not the full 36-library selected NVTS inventory. Availability is recorded per library in `libraries/registry/manifest.json`; consumers must respect each entry's verification status. An adapter or loader existing does not mean every browser renderer, codec, or production workflow has been validated.
 
 Applications consume only the libraries declared for them in the registry, through the public `@nvts/shared-core/libraries/*` exports. Libraries not present in this repository are not represented by placeholder exports.
 
 ## Status
 
-The current repository includes 11 registered third-party library integrations with public subpath exports and runtime/integration tests. Their individual verification levels are recorded in `libraries/registry/manifest.json`; several integrations are smoke-tested or experimental rather than production-complete. The remaining entries in the 22-library ecosystem inventory are not installed here and are not represented by placeholder packages.
+The repository registers 7 retained runtime integrations (PixiJS, Babylon.js, GSAP, OpenImageIO, OpenColorIO, Rapier 2D, and Rapier 3D), with 53 library-to-program assignments across the 30-repository ecosystem. The 36-library selected inventory is broader than the runtimes currently installed here; libraries not present in this repository are not represented by placeholder packages. Each consumer receives a program-specific lazy loader/service map. These are integration boundaries, not claims that every application's end-user workflow has already been implemented or browser-verified. OpenImageIO remains experimental. PixiJS is feature-verified in all ten selected consumers. Babylon.js, GSAP, image/color pipeline, and Rapier consumer workflows require program-by-program validation.
 
 ## Target users
 
@@ -90,7 +90,7 @@ Each rendering engine owns its vendor build, NVTS adapter boundary, and browser 
 
 ## Babylon.js
 
-- Vendor build: `libraries/rendering/babylonjs/vendor/babylon.js` (exact upstream version remains unverified from the bundled file).
+- Vendor build: `libraries/rendering/babylonjs/vendor/babylon.js` (Babylon.js 9.28.0).
 - NVTS adapter: `libraries/rendering/babylonjs/adapters/index.mjs`.
 - Browser loader: `libraries/rendering/babylonjs/integration/index.mjs` (`loadBabylonJS()`).
 - Package entry: `@nvts/shared-core/libraries/babylonjs`.
@@ -105,11 +105,35 @@ The TypeScript package `packages/app-object` provides the framework-independent 
 
 Shared Core owns the integration boundary and version registry for optional third-party browser libraries. Applications import only the subpaths they need; these modules are not initialized by importing the root package. Vendor assets are kept beside their adapters so external WASM paths remain deterministic.
 
-Available subpaths include `@nvts/shared-core/libraries/canvaskit`, `filament`, `opencolorio`, `openimageio`, `cannon`, `box2d`, `rapier-2d`, `rapier-3d`, `gsap`, `babylonjs`, and `pixijs`. Use `@nvts/shared-core/libraries` to inspect the registry and intended application consumers.
+Available subpaths include `@nvts/shared-core/libraries/opencolorio`, `openimageio`, `rapier-2d`, `rapier-3d`, `gsap`, `babylonjs`, and `pixijs`. Use `@nvts/shared-core/libraries` to inspect the registry and intended application consumers. CanvasKit, Filament, Cannon.js, and Box2D were removed from the active ecosystem; Rapier 2D/3D are the selected physics engines, PixiJS is the selected 2D renderer, and Babylon.js is the selected 3D renderer.
 
-The registry records validation status rather than implying that every adapter is production-ready. OpenImageIO is experimental: this imported build requires the tracked `HEAPU8` exposure patch and currently has verified JPG, TIFF, BMP, TGA, and PPM input plus JPG, TIFF, BMP, and TGA output; PNG support is not present in this build. Filament still requires browser/WebGL rendering validation. CanvasKit was smoke-tested with a browser-like runtime, while OpenColorIO 2.6.0 completed an actual built-in-config RGBA transform.
+The registry records validation status rather than implying that every adapter is production-ready. OpenImageIO is experimental: this imported build requires the tracked `HEAPU8` exposure patch and currently has verified JPG, TIFF, BMP, TGA, and PPM input plus JPG, TIFF, BMP, and TGA output; PNG and RAW support are not established. PixiJS 8.20.0 is feature-verified in all ten assigned consumers based on automated tests, production builds where run, and user-confirmed browser behavior. Babylon.js, GSAP, OpenImageIO/OpenColorIO, and Rapier have reusable Shared Core service entrypoints assigned to their declared consumers; application-specific browser, GPU, codec, and physics workflows still require consumer-by-consumer validation. The old temporary separate-canvas visual harnesses remain removed. OpenColorIO 2.6.0 completed an actual built-in-config RGBA transform.
 
 Third-party vendor code retains its own license; the intended MIT terms apply to NVTS-authored Shared Core code only. See `libraries/THIRD_PARTY_NOTICES.txt` and complete the upstream license-file audit before public redistribution.
 
 
-Bundler asset resolution: Filament and Rapier 2D/3D now reference their adjacent WASM files through `new URL(..., import.meta.url)`. Filament's vendor glue uses the adapter-supplied `wasmUrl`; Rapier receives the explicit URL in `init()`. This is intended for bundlers such as Vite/Rollup to emit the binary assets instead of relying on generated placeholder paths.
+Bundler asset resolution: Rapier 2D/3D reference their adjacent WASM files through `new URL(..., import.meta.url)` and receive the explicit URL in `init()`. This is intended for bundlers such as Vite/Rollup to emit the binary assets instead of relying on generated placeholder paths.
+
+## Global consumer assignment matrix
+
+| Runtime | Version | NVTS consumers | Feature service |
+|---|---:|---|---|
+| `opencolorio` | 2.6.0 | NVTS-PhotoMania, NVTS-Vectorize, NVTS-Pixelize, NVTS-Designer, NVTS-FusionFX, NVTS-Oven, NVTS-PremiereSurprise, NVTS-MultiEncoder, NVTS-BIM, NVTS-Light | `imagePipeline` |
+| `openimageio` | 3.2.2.0 | NVTS-PhotoMania, NVTS-Vectorize, NVTS-Pixelize, NVTS-Designer, NVTS-FusionFX, NVTS-Oven, NVTS-PremiereSurprise, NVTS-MultiEncoder, NVTS-BIM, NVTS-Light | `imagePipeline` |
+| `rapier-2d` | 0.21.0 | NVTS-GameEngine, NVTS-ProtoType, NVTS-SimulationEngine | `rapier2DWorld` |
+| `rapier-3d` | 0.21.0 | NVTS-GameEngine, NVTS-ProtoType, NVTS-SimulationEngine | `rapier3DWorld` |
+| `gsap` | 3.15.1 | NVTS-Designer, NVTS-FigGUI, NVTS-ProtoType, NVTS-Docs, NVTS-Sheets, NVTS-Deck, NVTS-Codex, NVTS-Works | `uiMotion` |
+| `babylonjs` | 9.28.0 | NVTS-BIM, NVTS-CAD, NVTS-Civil, NVTS-FusionFX, NVTS-GameEngine, NVTS-Matrix, NVTS-Oven, NVTS-ProtoType, NVTS-SimulationEngine | `babylonWorkspace` |
+| `pixijs` | 8.20.0 | NVTS-Deck, NVTS-Designer, NVTS-FigGUI, NVTS-FusionFX, NVTS-GameEngine, NVTS-Pixelize, NVTS-ProtoType, NVTS-SimulationEngine, NVTS-Symphony, NVTS-Vectorize | `pixiWorkspace` |
+
+OpenImageIO remains experimental and may be used only for the formats listed in its runtime capability object. Its current verified read set is JPG, TIFF, BMP, TGA, and PPM; verified writes are JPG, TIFF, BMP, and TGA. PNG support is not present in this build, and RAW support is not established.
+
+GSAP is assigned for interface motion only. Babylon.js owns 3D viewport rendering; PixiJS owns selected 2D workspaces; Rapier owns 2D/3D rigid-body physics. Shared Core owns the common lifecycle adapters and feature services, while each consumer retains its own domain model and user-facing workflow.
+
+### Rapier 2D world service
+
+`createRapier2DWorld()` owns the Rapier WASM initialization boundary and exposes explicit rigid-body lifecycle operations. `createBody()` supports dynamic or fixed bodies, ball or box colliders, initial position/rotation/linear and angular velocity, damping, fixed rotation, friction, restitution, and density. `getBodyState()` reads stable application body IDs into plain position/velocity state; `setBodyState()` updates only supplied state components. `step()` uses a caller-provided fixed time step, `removeBody()` removes one registered body, and `dispose()` frees the world. Product documents and entity identities remain application-owned.
+
+### Rapier 3D world service
+
+`createRapier3DWorld()` is the Shared Core lifecycle boundary for Rapier 0.21.0 3D rigid-body simulations. `createBody()` supports dynamic/fixed bodies and ball, box, or cylinder colliders, with position, normalized quaternion rotation, linear/angular velocity, damping, fixed rotation, friction, restitution, and density. `getBodyState()` returns stable application IDs with plain position, quaternion, and three-dimensional velocity vectors; `setBodyState()` validates the complete patch before applying only supplied components. `step()` accepts a caller-controlled fixed time step, while `removeBody()` and `dispose()` release registered rigid bodies and the WASM world. Consumers retain their own documents and map entities to stable physics IDs.

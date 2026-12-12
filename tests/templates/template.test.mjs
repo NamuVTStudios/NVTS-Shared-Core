@@ -72,7 +72,7 @@ test('shared templates are assigned by product scope rather than copied into eve
     const photo = getSharedTemplatesForProgram('NVTS-PhotoMania');
     const vector = getSharedTemplatesForProgram('NVTS-Vectorize');
     const unknown = getSharedTemplatesForProgram('NVTS-MixerDAW');
-    assert.equal(photo.length, 19);
+    assert.equal(photo.length, 21);
     assert.equal(vector.length, 10);
     assert.ok(vector.some((item) => item.id === 'instagram-post'));
     assert.ok(vector.some((item) => item.id === 'a4'));
@@ -81,6 +81,21 @@ test('shared templates are assigned by product scope rather than copied into eve
     assert.equal(getSharedTemplatesForProgram('NVTS-Oven').filter((item) => item.category === 'Texturas').length, 4);
     assert.equal(getSharedTemplatesForProgram('NVTS-Symphony').filter((item) => item.category === 'Storyboard').length, 2);
     assert.equal(getSharedTemplatesForProgram('NVTS-MultiEncoder').length, 0);
+
+    const workflowTemplates = getSharedTemplatesForProgram('NVTS-ProtoType');
+    const verticalWorkflowTemplates = workflowTemplates.filter((item) => item.category === 'Workflow');
+    assert.equal(verticalWorkflowTemplates.length, 2);
+    assert.deepEqual(verticalWorkflowTemplates.map((item) => [item.width, item.height]), [
+        [1080, 1920],
+        [2160, 3840],
+    ]);
+    assert.ok(verticalWorkflowTemplates.every((item) => item.preview === 'portrait'));
+
+    const simulationTemplates = getSharedTemplatesForProgram('NVTS-SimulationEngine');
+    assert.ok(simulationTemplates.some((item) => item.id === 'full-hd' && item.width === 1920 && item.height === 1080));
+    assert.ok(simulationTemplates.some((item) => item.id === '4k-uhd' && item.width === 3840 && item.height === 2160));
+    assert.ok(simulationTemplates.some((item) => item.id === 'animation-vertical' && item.width === 1080 && item.height === 1920 && item.preview === 'portrait'));
+    assert.ok(simulationTemplates.some((item) => item.id === 'texture-2d' && item.width === 1024 && item.height === 1024));
 
     const vectorRegistry = createProgramTemplateRegistry('NVTS-Vectorize');
     assert.equal(vectorRegistry.require('instagram-post').width, 1080);
@@ -105,12 +120,25 @@ test('shared social-media presets are exported as stable Template instances', ()
 });
 
 
+test('vertical workflow templates are exported as reusable portrait Template instances', async () => {
+    const { workflowVerticalFullHdTemplate, workflowVertical4KTemplate } = await import('../../packages/templates/src/index.mjs');
+
+    assert.equal(workflowVerticalFullHdTemplate.width, 1080);
+    assert.equal(workflowVerticalFullHdTemplate.height, 1920);
+    assert.equal(workflowVerticalFullHdTemplate.preview, 'portrait');
+    assert.equal(workflowVertical4KTemplate.width, 2160);
+    assert.equal(workflowVertical4KTemplate.height, 3840);
+    assert.equal(workflowVertical4KTemplate.preview, 'portrait');
+});
+
 test('standard reusable templates are centralized in Shared Core', async () => {
     const { STANDARD_TEMPLATES, SHARED_TEMPLATES, PROGRAM_TEMPLATE_ASSIGNMENTS } = await import('../../packages/templates/src/index.mjs');
-    assert.equal(STANDARD_TEMPLATES.length, 12);
-    assert.equal(SHARED_TEMPLATES.length, 19);
+    assert.equal(STANDARD_TEMPLATES.length, 14);
+    assert.equal(SHARED_TEMPLATES.length, 21);
     assert.equal(Object.keys(PROGRAM_TEMPLATE_ASSIGNMENTS).length, 25);
     assert.ok(STANDARD_TEMPLATES.some((template) => template.id === 'texture-uv-4k'));
+    assert.ok(STANDARD_TEMPLATES.some((template) => template.id === 'workflow-vertical-full-hd'));
+    assert.ok(STANDARD_TEMPLATES.some((template) => template.id === 'workflow-vertical-4k'));
 });
 
 

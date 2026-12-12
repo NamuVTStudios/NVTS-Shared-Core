@@ -2,16 +2,6 @@ NVTS-SHARED-CORE THIRD-PARTY COMPONENT NOTICE
 
 The MIT license in the repository root applies only to NVTS-authored Shared Core code. It does not relicense any vendored component below. Preserve each upstream license and attribution when redistributing the corresponding files. This notice is an inventory, not a complete legal notice package; obtain and include the exact upstream LICENSE and third-party notices before public binary redistribution.
 
-CanvasKit bundle
-- Upstream project: Google Skia / CanvasKit
-- License family: BSD-3-Clause (verify the exact CanvasKit build provenance and include its bundled license notice).
-- https://github.com/google/skia/blob/main/LICENSE
-
-Filament
-- Upstream project: Google Filament
-- License: Apache-2.0.
-- https://github.com/google/filament/blob/main/LICENSE
-
 OpenColorIO 2.6.0
 - Upstream project: Academy Software Foundation OpenColorIO
 - License: BSD-3-Clause.
@@ -23,13 +13,6 @@ OpenImageIO 3.2.2.0
 - https://github.com/AcademySoftwareFoundation/OpenImageIO/blob/main/LICENSE.md
 - https://github.com/AcademySoftwareFoundation/OpenImageIO/blob/main/THIRD-PARTY.md
 - https://github.com/AcademySoftwareFoundation/OpenImageIO/blob/main/RELICENSING.md
-
-Cannon.js 0.6.2
-- License: MIT. The license notice is retained in the vendored source header.
-
-Phaser Box2D 1.0.0
-- License: MIT, including original Box2D and Phaser Studio port notices. The source header is retained.
-- https://github.com/phaserjs/phaser-box2d/blob/main/license.txt
 
 Rapier 0.21.0
 - Upstream project: dimforge/rapier
@@ -44,5 +27,12 @@ GSAP 3.15.1
 - Core: libraries/animation/gsap/vendor/gsap.js. Separately loaded UMD files: libraries/animation/gsap/vendor/plugins/. CSSPlugin is included in the Core.
 - Optional external runtimes: PixiPlugin requires PixiJS; EaselPlugin requires EaselJS/createjs. MotionPathHelper and GSDevTools are development-oriented tools and are not loaded automatically.
 
-Version note
-- Babylon.js and PixiJS are already vendored in libraries/rendering/babylonjs/ and libraries/rendering/pixijs/ and are not duplicated by this library import. Their own upstream notices remain applicable.
+Babylon.js 9.28.0
+- Upstream project: Babylon.js
+- The vendored build reports Engine.Version 9.28.0. Preserve the upstream license and notices in the distributed package.
+- https://github.com/BabylonJS/Babylon.js/blob/master/LICENSE
+
+PixiJS 8.20.0
+- Upstream project: PixiJS
+- Vendor header identifies version 8.20.0 and MIT licensing. Preserve the upstream license and notices in the distributed package.
+- https://github.com/pixijs/pixijs/blob/dev/LICENSE

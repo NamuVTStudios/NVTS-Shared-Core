@@ -22,6 +22,7 @@ const SOCIAL = Object.freeze([
     'tiktok-story',
 ]);
 const SCREEN = Object.freeze(['full-hd', '4k-uhd']);
+const WORKFLOW_VERTICAL = Object.freeze(['workflow-vertical-full-hd', 'workflow-vertical-4k']);
 const PRINT = Object.freeze(['a4']);
 const ANIMATION = Object.freeze(['animation-2d', 'animation-vertical', 'animation-web']);
 const STORYBOARD = Object.freeze(['storyboard-horizontal', 'storyboard-vertical']);
@@ -45,7 +46,7 @@ export const PROGRAM_TEMPLATE_ASSIGNMENTS = Object.freeze({
     'NVTS-Oven': TEXTURE,
     'NVTS-FigGUI': SCREEN,
     'NVTS-GameEngine': combine(SCREEN, TEXTURE),
-    'NVTS-SimulationEngine': combine(SCREEN, TEXTURE),
+    'NVTS-SimulationEngine': combine(SCREEN, ANIMATION, TEXTURE),
     'NVTS-Symphony': combine(SCREEN, ANIMATION, STORYBOARD),
     'NVTS-CAD': PRINT,
     'NVTS-Works': Object.freeze([]),
@@ -54,7 +55,7 @@ export const PROGRAM_TEMPLATE_ASSIGNMENTS = Object.freeze({
     'NVTS-Codex': Object.freeze([]),
     'NVTS-Civil': PRINT,
     'NVTS-BIM': PRINT,
-    'NVTS-ProtoType': SCREEN,
+    'NVTS-ProtoType': combine(SCREEN, WORKFLOW_VERTICAL),
     'NVTS-Matrix': PRINT,
 });
 

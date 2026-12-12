@@ -89,9 +89,9 @@ NVTS applications may reuse the framework-independent `@nvts/app-object` model f
 
 ## Optional Web Runtime Libraries
 
-Shared Core provides optional, independently imported adapters for CanvasKit, Filament, OpenColorIO, OpenImageIO, Cannon.js, Phaser Box2D, Rapier 2D/3D, and GSAP. Existing Babylon.js and PixiJS rendering adapters remain available. Programs opt into only the modules required by their workflows; Shared Core does not eagerly load every vendor runtime.
+Shared Core provides optional, independently imported adapters for OpenColorIO, OpenImageIO, Rapier 2D/3D, and GSAP, plus the selected PixiJS 2D and Babylon.js 3D rendering engines. CanvasKit, Filament, Cannon.js, and Phaser Box2D are excluded from the active ecosystem. Programs opt into only the modules required by their workflows; Shared Core does not eagerly load every vendor runtime.
 
-The registry maps library capabilities to intended NVTS consumers and records validation state. OpenImageIO remains experimental until its runtime memory access and required format plugins are completed.
+The registry maps library capabilities to intended NVTS consumers and records validation state. OpenImageIO remains experimental until its runtime memory access, broader format coverage, and browser validation are completed. PixiJS and Babylon.js passed basic separate-canvas visual checks. NVTS-Vectorize now has an initial PixiJS-backed artboard prototype; browser and hardware feature verification remains pending. Babylon.js application-specific feature use remains to be implemented and validated.
 
 
 ## Mathematical capabilities

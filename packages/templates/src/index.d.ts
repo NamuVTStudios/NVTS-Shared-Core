@@ -92,6 +92,8 @@ export declare const SHARED_TEMPLATE_DEFINITIONS: readonly TemplateDefinition[];
 export declare const SHARED_TEMPLATES: readonly Template[];
 export declare const fullHdTemplate: Template;
 export declare const fourKUhdTemplate: Template;
+export declare const workflowVerticalFullHdTemplate: Template;
+export declare const workflowVertical4KTemplate: Template;
 export declare const a4Template: Template;
 export declare const animation2DTemplate: Template;
 export declare const animationVerticalTemplate: Template;

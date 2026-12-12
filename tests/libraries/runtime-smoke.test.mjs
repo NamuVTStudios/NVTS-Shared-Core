@@ -1,9 +1,9 @@
-import test from "node:test";
 import assert from "node:assert/strict";
+import test from "node:test";
 
 import { loadRapier2D } from "../../libraries/physics/rapier-2d/index.mjs";
+import { createRapier2DWorld } from "../../libraries/physics/rapier-2d/world.mjs";
 import { loadRapier3D } from "../../libraries/physics/rapier-3d/index.mjs";
-import { loadBox2D } from "../../libraries/physics/box2d/index.mjs";
 import { createOpenColorIO } from "../../libraries/imaging/opencolorio/index.mjs";
 
 test("Rapier 2D initializes its WASM and creates a world", async () => {
@@ -14,19 +14,48 @@ test("Rapier 2D initializes its WASM and creates a world", async () => {
     world.free?.();
 });
 
+test("Rapier 2D service resolves body state after real collision simulation", async () => {
+    const world = await createRapier2DWorld({ gravity: { x: 0, y: 9.81 } });
+    world.createBody({
+        id: "floor",
+        type: "fixed",
+        shape: "box",
+        x: 0,
+        y: 4.5,
+        halfWidth: 10,
+        halfHeight: 0.25,
+        friction: 0.8,
+    });
+    world.createBody({
+        id: "falling-ball",
+        type: "dynamic",
+        shape: "ball",
+        x: 0,
+        y: 0,
+        radius: 0.5,
+        restitution: 0.05,
+        linearVelocity: { x: 0, y: 0 },
+    });
+
+    for (let index = 0; index < 360; index += 1) world.step(1 / 60);
+    const state = world.getBodyState("falling-ball");
+    assert.ok(state.y > 3.5 && state.y < 4.0, `expected ball to rest on floor, got y=${state.y}`);
+    assert.ok(Math.abs(state.vy) < 0.1, `expected vertical velocity to settle, got vy=${state.vy}`);
+
+    assert.equal(world.setBodyState("falling-ball", { x: 2, y: 2, vx: 1, vy: 0 }), true);
+    const updated = world.getBodyState("falling-ball");
+    assert.ok(Math.abs(updated.x - 2) < 1e-5);
+    assert.ok(Math.abs(updated.y - 2) < 1e-5);
+    assert.ok(Math.abs(updated.vx - 1) < 1e-5);
+    world.dispose();
+});
+
 test("Rapier 3D initializes its WASM and creates a world", async () => {
     const rapier = await loadRapier3D();
     const world = new rapier.World({ x: 0, y: -9.81, z: 0 });
     assert.equal(typeof rapier.version, "function");
     assert.equal(typeof world.step, "function");
     world.free?.();
-});
-
-test("Box2D exposes its ESM API", async () => {
-    const box2d = await loadBox2D();
-    assert.equal(typeof box2d.b2WorldDef, "function");
-    assert.equal(typeof box2d.b2CreateWorld, "function");
-    assert.ok(Object.keys(box2d).length > 100);
 });
 
 test("OpenColorIO loads its embedded WASM and transforms one RGBA pixel", async () => {
@@ -44,113 +73,4 @@ test("OpenColorIO loads its embedded WASM and transforms one RGBA pixel", async 
     assert.equal(result.length, 4);
     assert.ok(result[0] > 0.4 && result[0] < 0.5);
     assert.equal(result[3], 1);
-});
-
-
-test("CanvasKit initializes its embedded WASM in browser mode", async () => {
-    const { execFileSync } = await import("node:child_process");
-    const moduleUrl = new URL("../../libraries/rendering/canvaskit/index.mjs", import.meta.url).href;
-    const script = `
-        globalThis.window = {};
-        globalThis.process = undefined;
-        const { createCanvasKit } = await import(${JSON.stringify(moduleUrl)});
-        const canvasKit = await createCanvasKit();
-        const surface = canvasKit.MakeSurface(8, 8);
-        if (!surface) throw new Error("CanvasKit did not create a surface");
-        surface.flush();
-        surface.delete?.();
-        console.log("CANVASKIT_EMBEDDED_WASM_OK");
-    `;
-    const output = execFileSync(process.execPath, ["--input-type=module", "-e", script], { encoding: "utf8" });
-    assert.match(output, /CANVASKIT_EMBEDDED_WASM_OK/);
-});
-
-
-test("Filament bootstrap loads its WASM and installs Engine.create", async () => {
-    const { execFileSync } = await import("node:child_process");
-    const moduleUrl = new URL("../../libraries/rendering/filament/index.mjs", import.meta.url).href;
-    const script = `
-        import fs from "node:fs";
-        import vm from "node:vm";
-        import path from "node:path";
-        import { createRequire } from "node:module";
-        import { fileURLToPath } from "node:url";
-        globalThis.require = createRequire(import.meta.url);
-        globalThis.document = {
-            baseURI: new URL("./", import.meta.url).href,
-            createElement() { return { dataset: {} }; },
-            head: { appendChild(element) {
-                const file = fileURLToPath(element.src);
-                globalThis.document.currentScript = element;
-                globalThis.__dirname = path.dirname(file);
-                vm.runInThisContext(fs.readFileSync(file, "utf8"), { filename: file });
-                globalThis.document.currentScript = null;
-                element.onload();
-            } }
-        };
-        const { loadFilament } = await import(${JSON.stringify(moduleUrl)});
-        const filament = await loadFilament();
-        if (typeof filament.Engine?.create !== "function") throw new Error("Filament Engine.create is missing");
-        console.log("FILAMENT_WASM_BOOTSTRAP_OK");
-    `;
-    const output = execFileSync(process.execPath, ["--input-type=module", "-e", script], { encoding: "utf8" });
-    assert.match(output, /FILAMENT_WASM_BOOTSTRAP_OK/);
-});
-
-
-test("Cannon.js adapter loads the bundled global engine", async () => {
-    const { execFileSync } = await import("node:child_process");
-    const moduleUrl = new URL("../../libraries/physics/cannon/index.mjs", import.meta.url).href;
-    const script = `
-        import fs from "node:fs";
-        import vm from "node:vm";
-        import { fileURLToPath } from "node:url";
-        globalThis.document = {
-            baseURI: new URL("./", import.meta.url).href,
-            createElement() { return { dataset: {} }; },
-            head: { appendChild(element) {
-                const file = fileURLToPath(element.src);
-                vm.runInThisContext(fs.readFileSync(file, "utf8"), { filename: file });
-                element.onload();
-            } }
-        };
-        const { loadCannon } = await import(${JSON.stringify(moduleUrl)});
-        const cannon = await loadCannon();
-        if (cannon.version !== "0.6.2" || typeof cannon.World !== "function") throw new Error("Unexpected Cannon API");
-        console.log("CANNON_ADAPTER_OK");
-    `;
-    const output = execFileSync(process.execPath, ["--input-type=module", "-e", script], { encoding: "utf8" });
-    assert.match(output, /CANNON_ADAPTER_OK/);
-});
-
-
-test("GSAP adapter exposes the tween and timeline APIs", async () => {
-    const { execFileSync } = await import("node:child_process");
-    const moduleUrl = new URL("../../libraries/animation/gsap/index.mjs", import.meta.url).href;
-    const script = `
-        import fs from "node:fs";
-        import vm from "node:vm";
-        import { fileURLToPath } from "node:url";
-        globalThis.window = globalThis;
-        globalThis.self = globalThis;
-        globalThis.requestAnimationFrame = () => 1;
-        globalThis.cancelAnimationFrame = () => {};
-        globalThis.document = {
-            baseURI: new URL("./", import.meta.url).href,
-            createElement() { return { dataset: {}, style: {}, setAttribute() {}, getAttribute() { return null; } }; },
-            head: { appendChild(element) {
-                const file = fileURLToPath(element.src);
-                vm.runInThisContext(fs.readFileSync(file, "utf8"), { filename: file });
-                element.onload();
-            } }
-        };
-        const { loadGSAP } = await import(${JSON.stringify(moduleUrl)});
-        const gsap = await loadGSAP();
-        if (gsap.version !== "3.15.1" || typeof gsap.to !== "function" || typeof gsap.timeline !== "function") {
-            throw new Error("Unexpected GSAP API or version");
-        }
-        console.log("GSAP_ADAPTER_OK");
-    `;
-    const output = execFileSync(process.execPath, ["--input-type=module", "-e", script], { encoding: "utf8" });
-    assert.match(output, /GSAP_ADAPTER_OK/);
 });

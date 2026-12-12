@@ -103,20 +103,20 @@ Vendored PixiJS and Babylon.js builds live under `libraries/rendering/`; thin ES
 - Keep browser vendor runtimes inside `libraries/` and expose thin adapters through package subpath exports.
 - Do not initialize vendor modules as a side effect of importing `@nvts/shared-core` or `@nvts/shared-core/libraries`.
 - Load ESM/WASM modules with lazy dynamic imports; load classic UMD/global bundles through the shared script loader.
-- Keep external WASM files adjacent to their generated glue code. Filament's loader supplies an explicit WASM URL; Rapier's generated ESM modules resolve their adjacent WASM assets.
+- Keep external WASM files adjacent to their generated glue code. Rapier's generated ESM modules resolve their adjacent WASM assets through explicit URLs.
 - Expose narrow adapters for OpenColorIO and OpenImageIO rather than making Emscripten internals part of consumer application code.
 - OpenImageIO's imported glue bundle is patched to expose the current `HEAPU8` view. The patch is tracked under `libraries/imaging/openimageio/patches/`; PNG plugin support is not present in this build. Do not mark OpenImageIO production-ready until format coverage, memory growth, large images, and browser tests pass.
-- Cannon.js (0.6.2), Phaser Box2D (1.0.0), and Rapier 0.21.0 are separate opt-in physics adapters. GameEngine and ProtoType may select Cannon for 3D and Box2D for 2D while retaining Rapier as an additional simulation backend; the application chooses an engine per scene/world rather than running all engines for the same bodies.
+- Rapier 0.21.0 is the selected physics backend for both 2D and 3D. Do not add Cannon.js or Box2D as parallel physics backends; applications consume the appropriate Rapier 2D or Rapier 3D adapter.
 - The registry under `libraries/registry/` records upstream version, runtime packaging, validation state, and intended consumers.
 - Vendor license obligations remain separate from the root MIT license. Retain vendor headers and complete the exact-version license and transitive third-party notice audit before public redistribution. GSAP 3.15.1 is under the Standard "No Charge" GSAP License (Webflow), not MIT. Keep it for permitted application-interface animation; review any no-code visual animation-authoring workflow against the Webflow-competition restriction before use. The Shared Core integration stores the Core and 24 UMD plugins as standalone JavaScript files. Use loadGSAPPlugin(name) or loadGSAPPlugins(names) for lazy loading; dependencies for ScrollSmoother, CustomBounce, CustomWiggle, and MotionPathHelper are resolved automatically. Draggable can optionally use InertiaPlugin. PixiPlugin and EaselPlugin require their respective external runtimes. MotionPathHelper and GSDevTools are development-oriented tools.
 
 ## Library Validation
 
-Run `pnpm test:libraries` from this repository to check the registry, Rapier 2D/3D WASM startup, Box2D ESM exports, and an OpenColorIO built-in-config RGBA transform. Browser-only UMD loaders and Filament rendering require browser integration tests. OpenImageIO's adapter currently has capability-gating tests; its format matrix is limited to the formats recorded in the registry and adapter.
+Run `pnpm test:libraries` from this repository to check the seven-library registry, Rapier 2D/3D WASM startup, OpenColorIO transforms, OpenImageIO format capabilities and PPM/TGA round-trip behavior, GSAP plugin loading, and PixiJS/Babylon.js adapter contracts. The prior temporary separate-canvas visual smoke tests for PixiJS and Babylon.js remain removed. PixiJS is feature-verified in all ten selected consumers: Deck, Designer, FigGUI, FusionFX, GameEngine (2D), Pixelize, ProtoType, SimulationEngine (2D), Symphony (2D), and Vectorize. PhotoMania, Docs, PDF, and Sheets are intentionally excluded from PixiJS. The other installed runtimes now have reusable Shared Core feature services and exact per-consumer lazy service maps; each consumer still requires its own browser/GPU, image/color, UI-motion, or physics validation before being marked feature-verified. Do not treat adapter, service, or domain unit tests as full application feature tests. OpenImageIO's format matrix is limited to the formats recorded in the registry and adapter.
 
 ### Bundled WebAssembly asset resolution
 
-Filament resolves its sibling `filament.wasm` through the adapter-provided `wasmUrl`, authored with `new URL(..., import.meta.url)` so web bundlers can emit the asset. The Filament vendor glue includes a narrowly scoped `locateFile` hook for this URL. Rapier 2D and 3D receive their respective WASM URLs explicitly through `init()`, avoiding generated placeholder paths.
+Rapier 2D and 3D receive their respective WASM URLs explicitly through `init()`, avoiding generated placeholder paths. The WebGPU/WebGL rendering engines remain JavaScript vendor bundles and are loaded through their Shared Core adapters.
 
 The library smoke tests validate module initialization and representative API calls. They do not replace browser-level rendering, GPU, codec/plugin, or end-to-end application tests. OpenImageIO remains experimental: its current adapter requires the tracked `HEAPU8` memory-view patch and the tested build does not include PNG I/O.
 
@@ -124,7 +124,7 @@ The library smoke tests validate module initialization and representative API ca
 
 - `packages/templates` owns the immutable `Template` value object, public template definition contract, validation, inheritance resolution, and per-program `TemplateRegistry`.
 - `Template` is metadata-compatible with `AppObject` through `id`, `name`, and `kind`, but does not extend `AppObject`: templates are reusable catalog definitions and do not require runtime initialization/disposal lifecycle semantics.
-- Shared presets are assigned explicitly to all 25 product IDs through `PROGRAM_TEMPLATE_ASSIGNMENTS`. The common catalogs cover social media, screen/video sizes, A4 print, animation, storyboards, and 2D/UV textures. Programs receive only the formats their product workflows need; audio-session, codec, engineering-sheet, and other domain-specific presets remain in their owning product until a genuinely reusable definition is identified.
+- Shared presets are assigned explicitly to all 25 product IDs through `PROGRAM_TEMPLATE_ASSIGNMENTS`. The common catalogs cover social media, screen/video sizes, A4 print, animation, storyboards, workflow-specific vertical canvases (1080 × 1920 and 2160 × 3840), and 2D/UV textures. Programs receive only the formats their product workflows need; audio-session, codec, engineering-sheet, and other domain-specific presets remain in their owning product until a genuinely reusable definition is identified.
 - Product-specific presets remain in the owning application and are composed with assigned Shared Core presets through `createProgramTemplateRegistry`. PhotoMania currently keeps comic, manga, and manhwa page formats locally; its generic display, print, animation, storyboard, social, and texture presets are defined only in Shared Core.
 - Do not duplicate a shared preset in an application package. Prefer adding a shared definition once and assigning its ID to the programs that require it.
 
@@ -163,3 +163,41 @@ The Rust crate is available to Rust workspace consumers through the `nvts-math` 
 - Run `cargo clippy -p nvts-math --all-targets -- -D warnings`.
 - Run `cargo test --workspace` before publishing changes to shared crate contracts.
 - Verify native consumers and WebAssembly bindings separately; Rust tests do not prove JavaScript or browser runtime availability.
+
+## Global runtime distribution
+
+Shared Core currently provisions seven runtime integrations and fifty-three library-to-program assignments. The manifest is the source of truth; consumer packages expose only the lazy loaders and feature services assigned to that program.
+
+| Runtime | Version | Consumer count | Shared feature service |
+|---|---:|---:|---|
+| `opencolorio` | 2.6.0 | 10 | `imagePipeline` |
+| `openimageio` | 3.2.2.0 | 10 | `imagePipeline` |
+| `rapier-2d` | 0.21.0 | 3 | `rapier2DWorld` |
+| `rapier-3d` | 0.21.0 | 3 | `rapier3DWorld` |
+| `gsap` | 3.15.1 | 8 | `uiMotion` |
+| `babylonjs` | 9.28.0 | 9 | `babylonWorkspace` |
+| `pixijs` | 8.20.0 | 10 | `pixiWorkspace` |
+
+### Service boundaries
+
+- `pixiWorkspace`: 2D rendering workspace lifecycle and fitting helpers.
+- `babylonWorkspace`: 3D engine, scene, camera, light, primitive creation, resize, and disposal helpers.
+- `uiMotion`: lazy GSAP UI transitions with reduced-motion support; its disposal must never clear the application-global GSAP timeline.
+- `imagePipeline`: verified-format OpenImageIO I/O combined with explicit OpenColorIO RGBA transforms. The entire pipeline is marked experimental while OpenImageIO is experimental.
+- `rapier2DWorld` and `rapier3DWorld`: explicit physics-world lifecycle and rigid-body/collider helpers.
+
+Consumers load a service through their own `packages/integrations/shared-core` package. These wrappers do not import vendor bundles statically. PhotoMania retains dedicated public-export wrappers for OpenImageIO, OpenColorIO, and the shared float-RGBA image pipeline; these are re-exported through `@nvts/image-processing` because its imaging modules predate the generic adapter package. The other repositories use program-specific lazy service maps.
+
+### Validation policy
+
+Shared Core tests validate runtime adapters, helper services, registry metadata, exact consumer assignments, loader paths, and lifecycle contracts. Each application must still run its own test suite, build, and browser/GPU workflow checks before a runtime is considered feature-verified in that consumer. A declared consumer does not imply that all higher-level product functions are complete.
+
+OpenImageIO must remain marked experimental. Consumers must inspect `capabilities.readFormatsVerified` and `capabilities.writeFormatsVerified` and must not assume PNG or RAW support. GSAP assignments are limited to UI motion. Rapier remains the selected physics backend; Cannon and Box2D are not active backends.
+
+### Rapier 2D world-state contract
+
+The `rapier2DWorld` service maps stable application IDs to Rapier rigid bodies and colliders. Its typed options cover dynamic/fixed bodies, ball/box colliders, initial transforms and velocities, damping, fixed rotation, and collider material values. `getBodyState` and `setBodyState` exchange plain finite position/velocity/rotation fields rather than leaking application domain state into the solver. Fixed-step stepping, body removal, duplicate-ID rejection, malformed-state validation, and world disposal are contract-tested; a runtime smoke test verifies an actual Rapier 0.21.0 body settles against a fixed collider.
+
+### Rapier 3D world-state contract
+
+The `rapier3DWorld` service maps stable application IDs to Rapier rigid bodies and colliders. It supports dynamic/fixed bodies, ball/box/cylinder shapes, finite 3D positions, normalized quaternion rotations, three-axis linear/angular velocities, damping, fixed rotation, and validated collider material values. `getBodyState()` and `setBodyState()` exchange plain vectors/quaternions rather than leaking solver handles into application documents. State patches are validated before mutation; stepping, duplicate IDs, malformed vectors/quaternions/dimensions/materials, body removal, idempotent disposal, real sphere-floor contact, and cylinder creation are covered by automated tests against the Rapier 0.21.0 WASM runtime.

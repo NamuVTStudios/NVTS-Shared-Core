@@ -1,62 +1,93 @@
-import test from 'node:test';
-import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
-const manifest = JSON.parse(fs.readFileSync(path.join(root, 'NVTS-Shared-Core/libraries/registry/manifest.json'), 'utf8'));
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
+const manifest = JSON.parse(fs.readFileSync(path.join(root, "NVTS-Shared-Core/libraries/registry/manifest.json"), "utf8"));
+const serviceByLibrary = Object.freeze({
+    pixijs: "pixiWorkspace",
+    babylonjs: "babylonWorkspace",
+    gsap: "uiMotion",
+    opencolorio: "imagePipeline",
+    openimageio: "imagePipeline",
+    "rapier-2d": "rapier2DWorld",
+    "rapier-3d": "rapier3DWorld",
+});
 
-function collectConsumers() {
+function expectedServices(libraries) {
+    return [...new Set(libraries.map((library) => serviceByLibrary[library.id]))].sort();
+}
+
+function readImportMap(source, exportName) {
+    const marker = `export const ${exportName} = {`;
+    const start = source.indexOf(marker);
+    assert.notEqual(start, -1, `Missing ${exportName}.`);
+    const blockStart = start + marker.length;
+    const blockEnd = source.indexOf("} as const;", blockStart);
+    assert.notEqual(blockEnd, -1, `Unterminated ${exportName}.`);
+    const block = source.slice(blockStart, blockEnd);
+    const matches = [...block.matchAll(/^\s*([A-Za-z0-9_]+):\s*\(\)\s*=>\s*import\(['\"]([^'\"]+)['\"]\),?\s*$/gm)];
+    return Object.fromEntries(matches.map((match) => [match[1], match[2]]));
+}
+
+function assertConsumerIntegration(consumer, libraries) {
+    const appRoot = path.join(root, consumer);
+    const packageJson = JSON.parse(fs.readFileSync(path.join(appRoot, "package.json"), "utf8"));
+    assert.equal(packageJson.dependencies?.["@nvts/shared-core"], "link:../NVTS-Shared-Core", `${consumer} must link Shared Core`);
+    const integrationPath = path.join(appRoot, "packages/integrations/shared-core");
+    const integrationPackage = JSON.parse(fs.readFileSync(path.join(integrationPath, "package.json"), "utf8"));
+    assert.equal(packageJson.dependencies?.[integrationPackage.name], "link:packages/integrations/shared-core", `${consumer} root must expose its adapter package`);
+    assert.equal(integrationPackage.dependencies?.["@nvts/shared-core"], "link:../../../../NVTS-Shared-Core", `${consumer} adapter must resolve Shared Core`);
+    const webPackage = JSON.parse(fs.readFileSync(path.join(appRoot, "apps/web/package.json"), "utf8"));
+    assert.equal(webPackage.dependencies?.[integrationPackage.name], "link:../../packages/integrations/shared-core", `${consumer} web app must link its adapter package`);
+    assert.equal(webPackage.dependencies?.["@nvts/shared-core"], "link:../../../NVTS-Shared-Core", `${consumer} web app must link Shared Core`);
+    assert.equal(webPackage.dependencies?.["@nvts/shared-ui"], "link:../../../NVTS-Shared-UI", `${consumer} web app must link Shared UI`);
+
+    const source = fs.readFileSync(path.join(integrationPath, "src/index.ts"), "utf8");
+    const expectedLibraries = Object.fromEntries(libraries.map(({ id }) => [
+        id.replaceAll("-", "_"),
+        `@nvts/shared-core/libraries/${id}`,
+    ]));
+    assert.deepEqual(readImportMap(source, "sharedCoreLibraryLoaders"), expectedLibraries, `${consumer} library loaders must match the registry`);
+
+    const servicePaths = {
+        pixiWorkspace: "@nvts/shared-core/libraries/pixijs",
+        babylonWorkspace: "@nvts/shared-core/libraries/babylonjs/workspace",
+        uiMotion: "@nvts/shared-core/libraries/gsap/ui-motion",
+        imagePipeline: "@nvts/shared-core/libraries/image-pipeline",
+        rapier2DWorld: "@nvts/shared-core/libraries/rapier-2d/world",
+        rapier3DWorld: "@nvts/shared-core/libraries/rapier-3d/world",
+    };
+    const services = expectedServices(libraries);
+    const expectedServiceMap = Object.fromEntries(services.map((name) => [name, servicePaths[name]]));
+    assert.deepEqual(readImportMap(source, "sharedCoreServiceLoaders"), expectedServiceMap, `${consumer} feature service loaders must match the registry`);
+}
+
+test("registered Shared Core consumers expose only their assigned lazy library and feature-service entrypoints", async (t) => {
     const consumers = new Map();
     for (const library of manifest.libraries) {
         for (const consumer of library.consumers ?? []) {
-            if (consumer === 'NVTS-PhotoMania') continue;
-            const ids = consumers.get(consumer) ?? [];
-            ids.push(library.id);
-            consumers.set(consumer, ids);
+            if (consumer === "NVTS-PhotoMania") continue;
+            const assigned = consumers.get(consumer) ?? [];
+            assigned.push(library);
+            consumers.set(consumer, assigned);
         }
     }
-    return consumers;
-}
 
-function assertConsumerIntegration(consumer, ids) {
-    const appRoot = path.join(root, consumer);
-    const packageJson = JSON.parse(fs.readFileSync(path.join(appRoot, 'package.json'), 'utf8'));
-    assert.equal(packageJson.dependencies?.['@nvts/shared-core'], 'link:../NVTS-Shared-Core', `${consumer} must link Shared Core`);
-    const integrationPath = path.join(appRoot, 'packages/integrations/shared-core');
-    const integrationPackage = JSON.parse(fs.readFileSync(path.join(integrationPath, 'package.json'), 'utf8'));
-    assert.equal(packageJson.dependencies?.[integrationPackage.name], 'link:packages/integrations/shared-core', `${consumer} root must expose its Shared Core adapter package`);
-    assert.equal(integrationPackage.dependencies?.['@nvts/shared-core'], 'link:../../../../NVTS-Shared-Core', `${consumer} adapter must resolve the canonical Shared Core package`);
-    const webPackage = JSON.parse(fs.readFileSync(path.join(appRoot, 'apps/web/package.json'), 'utf8'));
-    assert.equal(webPackage.dependencies?.[integrationPackage.name], 'link:../../packages/integrations/shared-core', `${consumer} web app must link its adapter package`);
-    assert.equal(webPackage.dependencies?.['@nvts/shared-core'], 'link:../../../NVTS-Shared-Core', `${consumer} web app must link Shared Core`);
-    assert.equal(webPackage.dependencies?.['@nvts/shared-ui'], 'link:../../../NVTS-Shared-UI', `${consumer} web app must link Shared UI`);
-    const entry = fs.readFileSync(path.join(integrationPath, 'src/index.ts'), 'utf8');
-    for (const id of ids) {
-        const safeId = id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replaceAll('-', '_');
-        assert.match(entry, new RegExp(`\\b${safeId}\\s*:`), `${consumer} is missing ${id}`);
+    for (const [consumer, libraries] of consumers) {
+        await t.test(consumer, () => assertConsumerIntegration(consumer, libraries));
     }
-}
+    assert.equal(consumers.size, 22);
+});
 
-test('registered Shared Core consumers declare lazy library integration entrypoints when checked out', async (t) => {
-    const consumers = collectConsumers();
-    const skipped = [];
-    let validated = 0;
-
-    for (const [consumer, ids] of consumers) {
-        const packagePath = path.join(root, consumer, 'package.json');
-        if (!fs.existsSync(packagePath)) {
-            skipped.push(consumer);
-            continue;
-        }
-
-        await t.test(consumer, () => assertConsumerIntegration(consumer, ids));
-        validated += 1;
-    }
-
-    if (skipped.length > 0) {
-        t.diagnostic(`Validated ${validated} checked-out consumers; skipped ${skipped.length} repositories not present in this workspace: ${skipped.join(', ')}.`);
-    }
-    assert.ok(validated > 0 || skipped.length === consumers.size, 'Consumer integration check completed for the available workspace.');
+test("PhotoMania exposes only the dedicated Shared Core imaging runtime wrappers", () => {
+    const photoRoot = path.join(root, "NVTS-PhotoMania");
+    const assigned = manifest.libraries.filter((library) => library.consumers.includes("NVTS-PhotoMania")).map(({ id }) => id).sort();
+    assert.deepEqual(assigned, ["opencolorio", "openimageio"]);
+    const imageIOPath = path.join(photoRoot, "packages/image-processing/src/shared-core/SharedCoreImageIO.ts");
+    const colorPath = path.join(photoRoot, "packages/image-processing/src/shared-core/SharedCoreColorManagement.ts");
+    assert.match(fs.readFileSync(imageIOPath, "utf8"), /@nvts\/shared-core\/libraries\/openimageio/);
+    assert.match(fs.readFileSync(colorPath, "utf8"), /@nvts\/shared-core\/libraries\/opencolorio/);
 });

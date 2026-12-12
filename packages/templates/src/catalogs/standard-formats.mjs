@@ -23,6 +23,26 @@ export const STANDARD_TEMPLATE_DEFINITIONS = Object.freeze([
         tags: ['screen', 'video', 'display', 'uhd'],
     },
     {
+        id: 'workflow-vertical-full-hd',
+        title: 'Workflow Vertical Full HD (9:16)',
+        category: 'Workflow',
+        width: 1080,
+        height: 1920,
+        icon: '▥',
+        preview: 'portrait',
+        tags: ['workflow', 'diagram', 'screen', 'vertical', 'portrait'],
+    },
+    {
+        id: 'workflow-vertical-4k',
+        title: 'Workflow Vertical 4K (9:16)',
+        category: 'Workflow',
+        width: 2160,
+        height: 3840,
+        icon: '▥',
+        preview: 'portrait',
+        tags: ['workflow', 'diagram', 'screen', 'vertical', 'portrait', 'uhd'],
+    },
+    {
         id: 'a4',
         title: 'A4 (300 ppp)',
         category: 'Impresión',
@@ -134,6 +154,8 @@ const STANDARD_TEMPLATE_BY_ID = new Map(
 
 export const fullHdTemplate = STANDARD_TEMPLATE_BY_ID.get('full-hd');
 export const fourKUhdTemplate = STANDARD_TEMPLATE_BY_ID.get('4k-uhd');
+export const workflowVerticalFullHdTemplate = STANDARD_TEMPLATE_BY_ID.get('workflow-vertical-full-hd');
+export const workflowVertical4KTemplate = STANDARD_TEMPLATE_BY_ID.get('workflow-vertical-4k');
 export const a4Template = STANDARD_TEMPLATE_BY_ID.get('a4');
 export const animation2DTemplate = STANDARD_TEMPLATE_BY_ID.get('animation-2d');
 export const animationVerticalTemplate = STANDARD_TEMPLATE_BY_ID.get('animation-vertical');
