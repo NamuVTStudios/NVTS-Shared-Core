@@ -1,0 +1,172 @@
+{
+    "schemaVersion":  1,
+    "package":  "@nvts/shared-core",
+    "libraries":  [
+                      {
+                          "id":  "opencolorio",
+                          "version":  "2.6.0",
+                          "kind":  "color-management",
+                          "entry":  "./imaging/opencolorio/index.mjs",
+                          "runtime":  "embedded-wasm",
+                          "status":  "embedded WASM runtime and RGBA transform tested; shared image pipeline and lazy consumer adapters exposed; assigned product feature workflows pending",
+                          "consumers":  [
+                                            "NVTS-PhotoMania",
+                                            "NVTS-Vectorize",
+                                            "NVTS-Pixelize",
+                                            "NVTS-Designer",
+                                            "NVTS-FusionFX",
+                                            "NVTS-Oven",
+                                            "NVTS-PremiereSurprise",
+                                            "NVTS-MultiEncoder",
+                                            "NVTS-BIM",
+                                            "NVTS-Light"
+                                        ],
+                          "service":  "imagePipeline"
+                      },
+                      {
+                          "id":  "openimageio",
+                          "version":  "3.2.2.0",
+                          "kind":  "image-io",
+                          "entry":  "./imaging/openimageio/index.mjs",
+                          "runtime":  "embedded-wasm",
+                          "status":  "experimental; HEAPU8 patch required; limited verified formats only; shared image pipeline and lazy consumer adapters exposed; assigned product workflows pending",
+                          "consumers":  [
+                                            "NVTS-PhotoMania",
+                                            "NVTS-Vectorize",
+                                            "NVTS-Pixelize",
+                                            "NVTS-Designer",
+                                            "NVTS-FusionFX",
+                                            "NVTS-Oven",
+                                            "NVTS-PremiereSurprise",
+                                            "NVTS-MultiEncoder",
+                                            "NVTS-BIM",
+                                            "NVTS-Light"
+                                        ],
+                          "service":  "imagePipeline"
+                      },
+                      {
+                          "id":  "rapier-2d",
+                          "version":  "0.21.0",
+                          "kind":  "physics-2d",
+                          "entry":  "./physics/rapier-2d/index.mjs",
+                          "runtime":  "external-wasm",
+                          "status":  "WASM initialization and reusable world service tested; assigned consumer physics feature validation pending",
+                          "consumers":  [
+                                            "NVTS-GameEngine",
+                                            "NVTS-ProtoType",
+                                            "NVTS-SimulationEngine"
+                                        ],
+                          "service":  "rapier2DWorld"
+                      },
+                      {
+                          "id":  "rapier-3d",
+                          "version":  "0.21.0",
+                          "kind":  "physics-3d",
+                          "entry":  "./physics/rapier-3d/index.mjs",
+                          "runtime":  "external-wasm",
+                          "status":  "WASM initialization and reusable world service tested; assigned consumer physics feature validation pending",
+                          "consumers":  [
+                                            "NVTS-GameEngine",
+                                            "NVTS-ProtoType",
+                                            "NVTS-SimulationEngine"
+                                        ],
+                          "service":  "rapier3DWorld"
+                      },
+                      {
+                          "id":  "gsap",
+                          "version":  "3.15.1",
+                          "kind":  "animation",
+                          "entry":  "./animation/gsap/index.mjs",
+                          "runtime":  "javascript",
+                          "status":  "runtime core and lazy plugin loader tested; shared UI motion service tested; assigned consumer browser validation pending",
+                          "consumers":  [
+                                            "NVTS-Designer",
+                                            "NVTS-FigGUI",
+                                            "NVTS-ProtoType",
+                                            "NVTS-Docs",
+                                            "NVTS-Sheets",
+                                            "NVTS-Deck",
+                                            "NVTS-Codex",
+                                            "NVTS-Works"
+                                        ],
+                          "service":  "uiMotion"
+                      },
+                      {
+                          "id":  "babylonjs",
+                          "version":  "9.28.0",
+                          "kind":  "renderer-3d",
+                          "entry":  "./rendering/babylonjs/index.mjs",
+                          "runtime":  "javascript-webgl-webgpu",
+                          "status":  "runtime adapter and reusable 3D workspace service tested; assigned consumer browser/GPU feature validation pending",
+                          "consumers":  [
+                                            "NVTS-BIM",
+                                            "NVTS-CAD",
+                                            "NVTS-Civil",
+                                            "NVTS-FusionFX",
+                                            "NVTS-GameEngine",
+                                            "NVTS-Matrix",
+                                            "NVTS-Oven",
+                                            "NVTS-ProtoType",
+                                            "NVTS-SimulationEngine"
+                                        ],
+                          "service":  "babylonWorkspace"
+                      },
+                      {
+                          "id":  "pixijs",
+                          "version":  "8.20.0",
+                          "kind":  "renderer-2d",
+                          "entry":  "./rendering/pixijs/index.mjs",
+                          "runtime":  "javascript-webgl-webgpu",
+                          "status":  "feature-verified in all 10 selected consumers; public adapter and workspace lifecycle helpers tested",
+                          "consumers":  [
+                                            "NVTS-Deck",
+                                            "NVTS-Designer",
+                                            "NVTS-FigGUI",
+                                            "NVTS-FusionFX",
+                                            "NVTS-GameEngine",
+                                            "NVTS-Pixelize",
+                                            "NVTS-ProtoType",
+                                            "NVTS-SimulationEngine",
+                                            "NVTS-Symphony",
+                                            "NVTS-Vectorize"
+                                        ],
+                          "service":  "pixiWorkspace"
+                      },
+                      {
+                          "id":  "dexie",
+                          "version":  "4.4.7",
+                          "kind":  "local-database",
+                          "entry":  "./storage/dexie/index.mjs",
+                          "runtime":  "javascript-browser-indexeddb",
+                          "status":  "vendored modern ESM runtime and lazy adapter added; configuration tests included; browser IndexedDB CRUD verification pending",
+                          "consumers":  [
+
+                                        ],
+                          "service":  "localDatabase"
+                      },
+                      {
+                          "id":  "yjs",
+                          "version":  "13.6.33",
+                          "kind":  "crdt-collaboration",
+                          "entry":  "./collaboration/yjs/index.mjs",
+                          "runtime":  "javascript-esm-crdt",
+                          "status":  "official ESM runtime vendored with local lib0 and isomorphic.js dependencies; document/update adapter and merge tests included; browser and network-provider validation pending",
+                          "consumers":  [
+
+                                        ],
+                          "service":  "collaborationDocuments"
+                      },
+                      {
+                          "id":  "apache-arrow",
+                          "version":  "21.2.0",
+                          "kind":  "local-database",
+                          "entry":  "./libraries/data/apache-arrow/index.mjs",
+                          "runtime":  "javascript-browser-indexeddb",
+                          "status":  "vendored-pending-browser-validation",
+                          "consumers":  [
+
+                                        ],
+                          "service":  "columnar-data"
+                      }
+                  ]
+}

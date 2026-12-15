@@ -35,7 +35,7 @@ test("OpenImageIO adapter exposes verified format capabilities", () => {
 });
 
 
-test("OpenImageIO patched runtime decodes PPM and encodes TGA", async () => {
+test("OpenImageIO patched runtime decodes PPM and TGA and encodes TGA", async () => {
     const { readFile, writeFile, mkdtemp, rm } = await import("node:fs/promises");
     const { tmpdir } = await import("node:os");
     const { join } = await import("node:path");
@@ -71,6 +71,11 @@ test("OpenImageIO patched runtime decodes PPM and encodes TGA", async () => {
         });
         assert.ok(tga.byteLength > 18);
         assert.deepEqual([...tga.slice(0, 3)], [0, 0, 2]);
+        const decodedTga = api.readImage(tga, "tga");
+        assert.deepEqual([decodedTga.width, decodedTga.height, decodedTga.channels], [1, 1, 3]);
+        assert.ok(Math.abs(decodedTga.pixels[0] - 128 / 255) < 0.001);
+        assert.ok(Math.abs(decodedTga.pixels[1] - 64 / 255) < 0.001);
+        assert.ok(Math.abs(decodedTga.pixels[2] - 32 / 255) < 0.001);
     } finally {
         await rm(directory, { recursive: true, force: true });
     }

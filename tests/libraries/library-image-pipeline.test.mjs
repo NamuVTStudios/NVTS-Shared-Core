@@ -89,6 +89,10 @@ test("image pipeline combines the patched OpenImageIO and OpenColorIO runtimes e
         const imageIO = createImageIO(imageIOModule);
         const colorIO = await createOpenColorIO();
         const pipeline = createPipeline({ imageIO, colorIO });
+        assert.equal(pipeline.capabilities.status, "experimental");
+        assert.deepEqual(pipeline.capabilities.readFormatsVerified, ["jpg", "tif", "bmp", "tga", "ppm"]);
+        assert.deepEqual(pipeline.capabilities.writeFormatsVerified, ["jpg", "tif", "bmp", "tga"]);
+        assert.deepEqual(pipeline.capabilities.unsupportedVerified, ["png"]);
         const header = new TextEncoder().encode("P6\n1 1\n255\n");
         const ppm = new Uint8Array(header.length + 3);
         ppm.set(header);
@@ -106,6 +110,9 @@ test("image pipeline combines the patched OpenImageIO and OpenColorIO runtimes e
         assert.ok(colorSpaces.includes("sRGB Encoded Rec.709 (sRGB)"));
         assert.ok(tga.byteLength > 18);
         assert.deepEqual([...tga.slice(0, 3)], [0, 0, 2]);
+        const tgaDecoded = pipeline.decode(tga, "tga");
+        assert.deepEqual([tgaDecoded.width, tgaDecoded.height, tgaDecoded.channels], [1, 1, 4]);
+        assert.equal(tgaDecoded.rgba.length, 4);
     } finally {
         await rm(directory, { recursive: true, force: true });
     }

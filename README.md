@@ -4,13 +4,13 @@ Reusable libraries for types, formats, resources, memory, tasks, serialization, 
 
 ## Integrated third-party libraries
 
-The registry currently contains 7 retained library runtimes: OpenColorIO, OpenImageIO, Rapier 2D, Rapier 3D, GSAP, Babylon.js 9.28.0 and PixiJS 8.20.0. This is not the full 36-library selected NVTS inventory. Availability is recorded per library in `libraries/registry/manifest.json`; consumers must respect each entry's verification status. An adapter or loader existing does not mean every browser renderer, codec, or production workflow has been validated.
+The registry currently contains 11 registered library runtimes: OpenColorIO, OpenImageIO, Rapier 2D, Rapier 3D, GSAP, Babylon.js 9.28.0, PixiJS 8.20.0, Dexie.js 4.4.7, Yjs 13.6.33, Apache Arrow JS 21.2.0 and DuckDB-Wasm 1.32.0. This is not the full 42-library approved NVTS inventory. Availability is recorded per library in `libraries/registry/manifest.json`; consumers must respect each entry's verification status. An adapter or loader existing does not mean every browser renderer, codec, or production workflow has been validated.
 
 Applications consume only the libraries declared for them in the registry, through the public `@nvts/shared-core/libraries/*` exports. Libraries not present in this repository are not represented by placeholder exports.
 
 ## Status
 
-The repository registers 7 retained runtime integrations (PixiJS, Babylon.js, GSAP, OpenImageIO, OpenColorIO, Rapier 2D, and Rapier 3D), with 53 library-to-program assignments across the 30-repository ecosystem. The 36-library selected inventory is broader than the runtimes currently installed here; libraries not present in this repository are not represented by placeholder packages. Each consumer receives a program-specific lazy loader/service map. These are integration boundaries, not claims that every application's end-user workflow has already been implemented or browser-verified. OpenImageIO remains experimental. PixiJS is feature-verified in all ten selected consumers. Babylon.js, GSAP, image/color pipeline, and Rapier consumer workflows require program-by-program validation.
+The repository registers 11 runtime integrations (PixiJS, Babylon.js, GSAP, OpenImageIO, OpenColorIO, Rapier 2D, Rapier 3D, Dexie.js, Yjs, Apache Arrow JS, and DuckDB-Wasm), with 53 library-to-program assignments across the 30-repository ecosystem. The 42-library approved inventory is broader than the runtimes currently installed here; libraries not present in this repository are not represented by placeholder packages. Each consumer receives a program-specific lazy loader/service map. These are integration boundaries, not claims that every application's end-user workflow has already been implemented or browser-verified. OpenImageIO remains experimental. PixiJS is feature-verified in all ten selected consumers. Babylon.js, GSAP, image/color pipeline, Rapier and DuckDB consumer workflows require program-by-program validation. Dexie, Yjs, Apache Arrow and DuckDB-Wasm have no program consumers assigned yet. Apache Arrow JS 21.2.0 passed real Chrome 158 browser validation, including DOM ESM loading, typed tables and vectors, IPC file and stream round-trips, Blob/ArrayBuffer interoperability, and Int64 BigInt IPC round-tripping. DuckDB-Wasm 1.32.0 MVP/EH workers and Arrow 17/21 IPC interoperability passed direct Chrome validation; the integrated Shared Core adapter remains pending browser validation.
 
 ## Target users
 
@@ -59,8 +59,8 @@ For Rust development, run `cargo test -p nvts-math` and `cargo clippy -p nvts-ma
 
 ## Documentation
 
-- [GDD — Game Design Document](docs/GDD.md) — product scope, users, experience, and functional requirements.
-- [TDD — Technical Design Document](docs/TDD.md) — architecture, modules, data, integration, and testing.
+- [GDD Ã¢â‚¬â€ Game Design Document](docs/GDD.md) Ã¢â‚¬â€ product scope, users, experience, and functional requirements.
+- [TDD Ã¢â‚¬â€ Technical Design Document](docs/TDD.md) Ã¢â‚¬â€ architecture, modules, data, integration, and testing.
 
 
 
@@ -137,3 +137,26 @@ GSAP is assigned for interface motion only. Babylon.js owns 3D viewport renderin
 ### Rapier 3D world service
 
 `createRapier3DWorld()` is the Shared Core lifecycle boundary for Rapier 0.21.0 3D rigid-body simulations. `createBody()` supports dynamic/fixed bodies and ball, box, or cylinder colliders, with position, normalized quaternion rotation, linear/angular velocity, damping, fixed rotation, friction, restitution, and density. `getBodyState()` returns stable application IDs with plain position, quaternion, and three-dimensional velocity vectors; `setBodyState()` validates the complete patch before applying only supplied components. `step()` accepts a caller-controlled fixed time step, while `removeBody()` and `dispose()` release registered rigid bodies and the WASM world. Consumers retain their own documents and map entities to stable physics IDs.
+
+## Dexie.js local database runtime
+
+- Version: 4.4.7.
+- Public subpath: @nvts/shared-core/libraries/dexie.
+- Runtime: browser IndexedDB, loaded lazily from the vendored modern ESM distribution.
+- Shared Core exposes a database factory but does not impose application-specific database names, tables, or schemas.
+- Node tests cover runtime loading, configuration validation, and registry metadata. Real IndexedDB create/read/update/delete behavior must still be verified in a browser before this entry is considered browser-validated.
+- Dexie does not provide server synchronization by itself. Yjs remains a separate collaboration layer and may later use a persistence adapter.
+- Consumer assignments are intentionally empty until the separate consumer-audit and integration stage.
+
+## Yjs collaborative document runtime
+
+- Version: 13.6.33 (stable release; the 14.0.0 release candidates are not selected).
+- Public subpath: @nvts/shared-core/libraries/yjs.
+- Runtime: official ESM distribution with locally vendored lib0 0.2.119 and isomorphic.js 0.2.5 dependencies; bare package imports are rewritten to local relative paths.
+- Yjs provides CRDT shared types and document updates. It is network-agnostic and does not include a synchronization server or network provider in this integration.
+- The runtime exposes lazy document creation, state encoding, update application and update observation.
+- Consumer assignments are intentionally empty until the separate consumer-audit and integration stage.
+- Browser and transport-provider verification remain pending.
+## DuckDB-Wasm browser validation
+
+DuckDB-Wasm 1.32.0 is registered as `runtime-browser-validated`. Its integrated Shared Core adapter was executed in real Chrome using the locally hosted single-threaded MVP and EH workers/WASM assets. SQL execution, insertion from the public Apache Arrow 21 API through the private Arrow 17 IPC boundary, and query results returned to Arrow 21 passed. The browser run reported no missing adapter, ESM, worker, or WASM resources. DuckDB-Wasm remains unassigned to programs (`consumers: []`). The COI/pthread variant and optional extensions are not included in this validation.

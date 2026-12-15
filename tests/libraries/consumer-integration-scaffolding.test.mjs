@@ -63,6 +63,12 @@ function assertConsumerIntegration(consumer, libraries) {
     const services = expectedServices(libraries);
     const expectedServiceMap = Object.fromEntries(services.map((name) => [name, servicePaths[name]]));
     assert.deepEqual(readImportMap(source, "sharedCoreServiceLoaders"), expectedServiceMap, `${consumer} feature service loaders must match the registry`);
+
+    if (services.includes("imagePipeline")) {
+        assert.match(source, /export async function loadSharedImageProcessingPipeline\s*\(/, `${consumer} must expose the combined image pipeline lazily.`);
+        assert.match(source, /loadSharedCoreService\('imagePipeline'\)/, `${consumer} must resolve the pipeline through its registered service loader.`);
+        assert.match(source, /service\.loadImageProcessingPipeline\(\)/, `${consumer} must delegate construction to Shared Core.`);
+    }
 }
 
 test("registered Shared Core consumers expose only their assigned lazy library and feature-service entrypoints", async (t) => {

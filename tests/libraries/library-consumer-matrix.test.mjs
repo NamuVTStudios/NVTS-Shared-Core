@@ -10,6 +10,11 @@ const expected = {
     gsap: ["NVTS-Designer", "NVTS-FigGUI", "NVTS-ProtoType", "NVTS-Docs", "NVTS-Sheets", "NVTS-Deck", "NVTS-Codex", "NVTS-Works"],
     babylonjs: ["NVTS-BIM", "NVTS-CAD", "NVTS-Civil", "NVTS-FusionFX", "NVTS-GameEngine", "NVTS-Matrix", "NVTS-Oven", "NVTS-ProtoType", "NVTS-SimulationEngine"],
     pixijs: ["NVTS-Deck", "NVTS-Designer", "NVTS-FigGUI", "NVTS-FusionFX", "NVTS-GameEngine", "NVTS-Pixelize", "NVTS-ProtoType", "NVTS-SimulationEngine", "NVTS-Symphony", "NVTS-Vectorize"],
+    dexie: [],
+    yjs: [],
+    "apache-arrow": [],
+    "duckdb-wasm": [],
+    "onnxruntime-web": [],
 };
 
 const expectedServices = {
@@ -20,11 +25,17 @@ const expectedServices = {
     gsap: "uiMotion",
     babylonjs: "babylonWorkspace",
     pixijs: "pixiWorkspace",
+    dexie: "localDatabase",
+    yjs: "collaborationDocuments",
+    "apache-arrow": "columnar-data",
+    "duckdb-wasm": "duckdbWasm",
+    "onnxruntime-web": "onnxInference",
+
 };
 
-test("all seven retained Shared Core runtimes have the reviewed consumer matrix", () => {
+test("all twelve registered Shared Core runtimes have the reviewed consumer matrix", () => {
     const libraries = listLibraries();
-    assert.equal(libraries.length, 7);
+    assert.equal(libraries.length, 12);
     assert.equal(libraries.reduce((sum, library) => sum + library.consumers.length, 0), 53);
 
     for (const library of libraries) {

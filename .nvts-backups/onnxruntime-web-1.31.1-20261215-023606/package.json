@@ -1,0 +1,106 @@
+{
+    "name":  "@nvts/shared-core",
+    "version":  "0.2.0",
+    "private":  false,
+    "type":  "module",
+    "packageManager":  "pnpm@12.9.1",
+    "description":  "Shared runtime contracts and reusable application object model for NamuVT Studios",
+    "license":  "MIT",
+    "exports":  {
+                    "./app-object":  "./packages/app-object/src/index.ts",
+                    "./libraries":  "./libraries/registry/index.mjs",
+                    "./libraries/registry":  "./libraries/registry/index.mjs",
+                    "./libraries/opencolorio":  {
+                                                    "types":  "./libraries/imaging/opencolorio/index.d.ts",
+                                                    "import":  "./libraries/imaging/opencolorio/index.mjs"
+                                                },
+                    "./libraries/openimageio":  {
+                                                    "types":  "./libraries/imaging/openimageio/index.d.ts",
+                                                    "import":  "./libraries/imaging/openimageio/index.mjs"
+                                                },
+                    "./libraries/rapier-2d":  {
+                                                  "types":  "./libraries/physics/rapier-2d/index.d.ts",
+                                                  "import":  "./libraries/physics/rapier-2d/index.mjs"
+                                              },
+                    "./libraries/rapier-3d":  {
+                                                  "types":  "./libraries/physics/rapier-3d/index.d.ts",
+                                                  "import":  "./libraries/physics/rapier-3d/index.mjs"
+                                              },
+                    "./libraries/gsap":  {
+                                             "types":  "./libraries/animation/gsap/index.d.ts",
+                                             "import":  "./libraries/animation/gsap/index.mjs"
+                                         },
+                    "./libraries/babylonjs":  {
+                                                  "types":  "./libraries/rendering/babylonjs/index.d.ts",
+                                                  "import":  "./libraries/rendering/babylonjs/index.mjs"
+                                              },
+                    "./libraries/rendering/babylonjs":  {
+                                                            "types":  "./libraries/rendering/babylonjs/index.d.ts",
+                                                            "import":  "./libraries/rendering/babylonjs/index.mjs"
+                                                        },
+                    "./libraries/pixijs":  {
+                                               "types":  "./libraries/rendering/pixijs/index.d.ts",
+                                               "import":  "./libraries/rendering/pixijs/index.mjs"
+                                           },
+                    "./libraries/rendering/pixijs":  {
+                                                         "types":  "./libraries/rendering/pixijs/index.d.ts",
+                                                         "import":  "./libraries/rendering/pixijs/index.mjs"
+                                                     },
+                    "./libraries/imaging/openimageio":  {
+                                                            "types":  "./libraries/imaging/openimageio/index.d.ts",
+                                                            "import":  "./libraries/imaging/openimageio/index.mjs"
+                                                        },
+                    "./libraries/imaging/opencolorio":  {
+                                                            "types":  "./libraries/imaging/opencolorio/index.d.ts",
+                                                            "import":  "./libraries/imaging/opencolorio/index.mjs"
+                                                        },
+                    "./templates":  {
+                                        "types":  "./packages/templates/src/index.d.ts",
+                                        "import":  "./packages/templates/src/index.mjs"
+                                    },
+                    "./localization":  {
+                                           "types":  "./packages/localization/src/index.d.ts",
+                                           "import":  "./packages/localization/src/index.mjs"
+                                       },
+                    "./libraries/image-pipeline":  {
+                                                       "types":  "./libraries/imaging/image-pipeline.d.ts",
+                                                       "import":  "./libraries/imaging/image-pipeline.mjs"
+                                                   },
+                    "./libraries/gsap/ui-motion":  {
+                                                       "types":  "./libraries/animation/gsap/ui-motion.d.ts",
+                                                       "import":  "./libraries/animation/gsap/ui-motion.mjs"
+                                                   },
+                    "./libraries/babylonjs/workspace":  {
+                                                            "types":  "./libraries/rendering/babylonjs/workspace.d.ts",
+                                                            "import":  "./libraries/rendering/babylonjs/workspace.mjs"
+                                                        },
+                    "./libraries/rapier-2d/world":  {
+                                                        "types":  "./libraries/physics/rapier-2d/world.d.ts",
+                                                        "import":  "./libraries/physics/rapier-2d/world.mjs"
+                                                    },
+                    "./libraries/rapier-3d/world":  {
+                                                        "types":  "./libraries/physics/rapier-3d/world.d.ts",
+                                                        "import":  "./libraries/physics/rapier-3d/world.mjs"
+                                                    },
+                    "./libraries/dexie":  {
+                                              "types":  "./libraries/storage/dexie/index.d.ts",
+                                              "import":  "./libraries/storage/dexie/index.mjs"
+                                          },
+                    "./libraries/yjs":  {
+                                            "types":  "./libraries/collaboration/yjs/index.d.ts",
+                                            "import":  "./libraries/collaboration/yjs/index.mjs"
+                                        },
+                    "./libraries/apache-arrow":  {
+                                                     "types":  "./libraries/data/apache-arrow/index.d.ts",
+                                                     "import":  "./libraries/data/apache-arrow/index.mjs"
+                                                 },
+                    "./libraries/duckdb-wasm":  {
+                                                    "types":  "./libraries/data/duckdb-wasm/index.d.ts",
+                                                    "import":  "./libraries/data/duckdb-wasm/index.mjs"
+                                                }
+                },
+    "scripts":  {
+                    "test:libraries":  "node --test tests/libraries/*.test.mjs",
+                    "test:templates":  "node --test tests/templates/*.test.mjs"
+                }
+}

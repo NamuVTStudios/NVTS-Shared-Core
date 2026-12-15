@@ -36,3 +36,46 @@ PixiJS 8.20.0
 - Upstream project: PixiJS
 - Vendor header identifies version 8.20.0 and MIT licensing. Preserve the upstream license and notices in the distributed package.
 - https://github.com/pixijs/pixijs/blob/dev/LICENSE
+
+Dexie.js 4.4.7
+- Upstream project: dexie/Dexie.js.
+- License: Apache-2.0. Preserve the accompanying upstream LICENSE and NOTICE files.
+- Vendored distribution: libraries/storage/dexie/vendor/dexie.mjs.
+- Type declarations: libraries/storage/dexie/vendor/dexie.d.ts.
+- https://github.com/dexie/Dexie.js/tree/v4.4.7
+
+Yjs 13.6.33
+- Upstream project: yjs/yjs.
+- License: MIT.
+- Vendored distribution: libraries/collaboration/yjs/vendor/yjs.
+- https://github.com/yjs/yjs/tree/v13.6.33
+
+lib0 0.2.119 (Yjs runtime dependency)
+- Upstream project: dmonad/lib0.
+- License: MIT. Its modules are vendored locally and imports are rewritten to relative paths.
+- https://github.com/dmonad/lib0
+
+isomorphic.js 0.2.5 (lib0 runtime dependency)
+- Upstream project: dmonad/isomorphic.js.
+- License: MIT.
+- https://github.com/dmonad/isomorphic.js
+
+Apache Arrow JavaScript runtime
+- @apache-arrow/esnext-esm 21.2.0 (Apache-2.0)
+- flatbuffers 25.9.23 (Apache-2.0)
+- json-with-bigint 3.5.12 (MIT)
+- Official package sources: https://www.npmjs.com/package/@apache-arrow/esnext-esm, https://www.npmjs.com/package/flatbuffers, https://www.npmjs.com/package/json-with-bigint
+- Full license texts and Apache Arrow NOTICE are retained in libraries/data/apache-arrow/licenses/.
+- flatbuffers 25.9.23 is the only external dependency in the Arrow DOM module graph.
+- json-with-bigint 3.5.12 is also retained locally for package-level declaration compatibility; it is not reachable from Arrow.dom.js.
+- Browser ESM dependencies are vendored locally; no runtime package-manager resolution is required.
+DuckDB-Wasm browser analytical database
+- @duckdb/duckdb-wasm 1.32.0 (MIT); license recovered from the official v1.32.0 source tag.
+- apache-arrow 17.0.0 (Apache-2.0), private runtime dependency of DuckDB-Wasm; it is isolated from the public Apache Arrow JS 21.2.0 adapter.
+- flatbuffers 24.12.23 (Apache-2.0), private dependency of Arrow 17.
+- tslib 2.9.1 (0BSD), private dependency of Arrow 17.
+- MVP and EH browser workers/WASM are vendored locally. COI/pthread assets are intentionally excluded from this integration because cross-origin isolation and shared-memory threading are not enabled by Shared Core.
+- DuckDB results and public Arrow 21 inputs cross the version boundary only through Arrow IPC streams. No Arrow 17 JavaScript objects are exposed by the public adapter.
+- DuckDB extensions are not included in this initial runtime; optional extensions such as Parquet/ICU may need separate pinning and local hosting before offline use can be claimed.
+- Full license texts and notices are retained in libraries/data/duckdb-wasm/licenses/.
+- Official sources: https://www.npmjs.com/package/@duckdb/duckdb-wasm, https://www.npmjs.com/package/apache-arrow, https://www.npmjs.com/package/flatbuffers, https://www.npmjs.com/package/tslib, https://github.com/duckdb/duckdb-wasm/tree/v1.32.0.
